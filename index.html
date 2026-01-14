@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simultaneous Equations Challenge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.2em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+        
+        .instructions {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 5px solid #2196F3;
+        }
+        
+        .instructions h3 {
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+        
+        .question-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border: 3px solid #dee2e6;
+            transition: all 0.3s;
+        }
+        
+        .question-card.correct {
+            border-color: #4caf50;
+            background: #f1f8f4;
+        }
+        
+        .question-card.incorrect {
+            border-color: #f44336;
+            background: #fef5f5;
+        }
+        
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .question-number {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .difficulty {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+        
+        .difficulty.easy { background: #c8e6c9; color: #2e7d32; }
+        .difficulty.medium { background: #fff9c4; color: #f57f17; }
+        .difficulty.hard { background: #ffccbc; color: #d84315; }
+        .difficulty.challenge { background: #e1bee7; color: #6a1b9a; }
+        
+        .equations {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-size: 1.2em;
+        }
+        
+        .math {
+            font-family: 'Courier New', monospace;
+            background: #f0f0f0;
+            padding: 10px 15px;
+            border-radius: 5px;
+            display: block;
+            margin: 8px 0;
+            font-size: 1.1em;
+        }
+        
+        .input-row {
+            display: flex;
+            gap: 30px;
+            margin: 20px 0;
+            align-items: center;
+        }
+        
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .input-group label {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #333;
+            min-width: 30px;
+        }
+        
+        .input-group input {
+            width: 120px;
+            padding: 10px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            font-size: 1.1em;
+            text-align: center;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+        
+        .result-section {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+        }
+        
+        .result-badge {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        .result-badge.correct {
+            background: #4caf50;
+            color: white;
+        }
+        
+        .result-badge.incorrect {
+            background: #f44336;
+            color: white;
+        }
+        
+        .answer-display {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .graph-container {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        canvas {
+            border: 2px solid #333;
+            background: white;
+            border-radius: 10px;
+            max-width: 100%;
+        }
+        
+        .submit-section {
+            text-align: center;
+            margin: 40px 0;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 60px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.3em;
+            font-weight: bold;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+        
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        
+        .score-display {
+            display: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+            text-align: center;
+        }
+        
+        .score-number {
+            font-size: 4em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        
+        .score-message {
+            font-size: 1.5em;
+            margin: 10px 0;
+        }
+        
+        .results-grid {
+            display: none;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .hint-text {
+            color: #666;
+            font-size: 0.9em;
+            font-style: italic;
+            margin-top: 5px;
+        }
+        
+        .reset-btn {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+        
+        .reset-btn:hover {
+            background: #d32f2f;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Simultaneous Equations Challenge, Lee McCullochJames©</h1>
+        <p class="subtitle">Solve all 5 problems, then submit to see your score and graphs!</p>
+        
+        <div class="instructions">
+            <h3>📋 Instructions:</h3>
+            <ul>
+                <li>Solve each pair of simultaneous equations</li>
+                <li>Enter your answers for x and y (use decimals like 2.5 or fractions like 1.5)</li>
+                <li>Once all 5 problems are answered, click "Submit All Answers"</li>
+                <li>You'll see your score and graphs showing all solutions</li>
+            </ul>
+        </div>
+        
+        <!-- Question 1: Easy - coefficients already match -->
+        <div class="question-card" id="q1">
+            <div class="question-header">
+                <span class="question-number">Question 1</span>
+                <span class="difficulty easy">Easy</span>
+            </div>
+            <div class="equations">
+                <div class="math">x + y = 10</div>
+                <div class="math">x - y = 4</div>
+            </div>
+            <div class="input-row">
+                <div class="input-group">
+                    <label>x =</label>
+                    <input type="number" id="x1" step="0.01" placeholder="?">
+                </div>
+                <div class="input-group">
+                    <label>y =</label>
+                    <input type="number" id="y1" step="0.01" placeholder="?">
+                </div>
+            </div>
+            <div class="hint-text">Hint: Try adding or subtracting the equations directly</div>
+            <div class="result-section" id="result1"></div>
+        </div>
+        
+        <!-- Question 2: Medium - simple multiplication needed -->
+        <div class="question-card" id="q2">
+            <div class="question-header">
+                <span class="question-number">Question 2</span>
+                <span class="difficulty medium">Medium</span>
+            </div>
+            <div class="equations">
+                <div class="math">2x + y = 9</div>
+                <div class="math">x + 3y = 13</div>
+            </div>
+            <div class="input-row">
+                <div class="input-group">
+                    <label>x =</label>
+                    <input type="number" id="x2" step="0.01" placeholder="?">
+                </div>
+                <div class="input-group">
+                    <label>y =</label>
+                    <input type="number" id="y2" step="0.01" placeholder="?">
+                </div>
+            </div>
+            <div class="hint-text">Hint: Multiply one equation to match coefficients</div>
+            <div class="result-section" id="result2"></div>
+        </div>
+        
+        <!-- Question 3: Medium-Hard - LCM needed -->
+        <div class="question-card" id="q3">
+            <div class="question-header">
+                <span class="question-number">Question 3</span>
+                <span class="difficulty medium">Medium-Hard</span>
+            </div>
+            <div class="equations">
+                <div class="math">3x + 2y = 16</div>
+                <div class="math">5x - 3y = 3</div>
+            </div>
+            <div class="input-row">
+                <div class="input-group">
+                    <label>x =</label>
+                    <input type="number" id="x3" step="0.01" placeholder="?">
+                </div>
+                <div class="input-group">
+                    <label>y =</label>
+                    <input type="number" id="y3" step="0.01" placeholder="?">
+                </div>
+            </div>
+            <div class="hint-text">Hint: Find LCM of coefficients to eliminate a variable</div>
+            <div class="result-section" id="result3"></div>
+        </div>
+        
+        <!-- Question 4: Hard - needs simplification first -->
+        <div class="question-card" id="q4">
+            <div class="question-header">
+                <span class="question-number">Question 4</span>
+                <span class="difficulty hard">Hard</span>
+            </div>
+            <div class="equations">
+                <div class="math">6x + 9y = 30</div>
+                <div class="math">4x - 2y = 8</div>
+            </div>
+            <div class="input-row">
+                <div class="input-group">
+                    <label>x =</label>
+                    <input type="number" id="x4" step="0.01" placeholder="?">
+                </div>
+                <div class="input-group">
+                    <label>y =</label>
+                    <input type="number" id="y4" step="0.01" placeholder="?">
+                </div>
+            </div>
+            <div class="hint-text">Hint: Simplify each equation using GCD first!</div>
+            <div class="result-section" id="result4"></div>
+        </div>
+        
+        <!-- Question 5: Challenge - fractional answer -->
+        <div class="question-card" id="q5">
+            <div class="question-header">
+                <span class="question-number">Question 5</span>
+                <span class="difficulty challenge">Challenge</span>
+            </div>
+            <div class="equations">
+                <div class="math">7x + 4y = 23</div>
+                <div class="math">3x + 5y = 22</div>
+            </div>
+            <div class="input-row">
+                <div class="input-group">
+                    <label>x =</label>
+                    <input type="number" id="x5" step="0.01" placeholder="?">
+                </div>
+                <div class="input-group">
+                    <label>y =</label>
+                    <input type="number" id="y5" step="0.01" placeholder="?">
+                </div>
+            </div>
+            <div class="hint-text">Hint: Answer will be fractional - use decimals (e.g., 3.14)</div>
+            <div class="result-section" id="result5"></div>
+        </div>
+        
+        <div class="submit-section">
+            <button class="submit-btn" id="submitBtn" onclick="submitAll()">Submit All Answers</button>
+        </div>
+        
+        <div class="score-display" id="scoreDisplay">
+            <div class="score-message">Your Score</div>
+            <div class="score-number" id="scoreNumber">0/5</div>
+            <div class="score-message" id="scoreMessage"></div>
+            <button class="reset-btn" onclick="resetQuiz()">Try Again</button>
+        </div>
+        
+        <div class="results-grid" id="resultsGrid"></div>
+    </div>
+    
+    <script>
+        // Problem definitions: [a1, b1, c1, a2, b2, c2]
+        const problems = [
+            [1, 1, 10, 1, -1, 4],      // Q1: Easy
+            [2, 1, 9, 1, 3, 13],       // Q2: Medium
+            [3, 2, 16, 5, -3, 3],      // Q3: Medium-Hard
+            [6, 9, 30, 4, -2, 8],      // Q4: Hard
+            [7, 4, 23, 3, 5, 22]       // Q5: Challenge
+        ];
+        
+        function gcd(a, b) {
+            a = Math.abs(a);
+            b = Math.abs(b);
+            while (b !== 0) {
+                let t = b;
+                b = a % b;
+                a = t;
+            }
+            return a;
+        }
+        
+        function solveSimultaneous(a1, b1, c1, a2, b2, c2) {
+            const det = a1 * b2 - a2 * b1;
+            
+            if (Math.abs(det) < 0.0001) {
+                return { type: 'none' };
+            }
+            
+            const x = (c1 * b2 - c2 * b1) / det;
+            const y = (a1 * c2 - a2 * c1) / det;
+            
+            return { type: 'unique', x: x, y: y };
+        }
+        
+        function submitAll() {
+            let score = 0;
+            const tolerance = 0.05;
+            const results = [];
+            
+            // Check all answers
+            for (let i = 1; i <= 5; i++) {
+                const xInput = document.getElementById(`x${i}`);
+                const yInput = document.getElementById(`y${i}`);
+                const userX = parseFloat(xInput.value);
+                const userY = parseFloat(yInput.value);
+                
+                if (isNaN(userX) || isNaN(userY)) {
+                    alert(`Please complete Question ${i} before submitting!`);
+                    return;
+                }
+                
+                const [a1, b1, c1, a2, b2, c2] = problems[i-1];
+                const solution = solveSimultaneous(a1, b1, c1, a2, b2, c2);
+                
+                const isCorrect = Math.abs(userX - solution.x) < tolerance && 
+                                 Math.abs(userY - solution.y) < tolerance;
+                
+                if (isCorrect) score++;
+                
+                results.push({
+                    num: i,
+                    correct: isCorrect,
+                    userX: userX,
+                    userY: userY,
+                    correctX: solution.x,
+                    correctY: solution.y,
+                    equation: problems[i-1]
+                });
+                
+                // Update question card styling
+                const card = document.getElementById(`q${i}`);
+                card.classList.add(isCorrect ? 'correct' : 'incorrect');
+                
+                // Show result in card
+                const resultDiv = document.getElementById(`result${i}`);
+                resultDiv.style.display = 'block';
+                
+                if (isCorrect) {
+                    resultDiv.innerHTML = `
+                        <span class="result-badge correct">✓ Correct!</span>
+                        <div class="answer-display">
+                            Your answer: (${userX.toFixed(2)}, ${userY.toFixed(2)})
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <span class="result-badge incorrect">✗ Incorrect</span>
+                        <div class="answer-display">
+                            Your answer: (${userX.toFixed(2)}, ${userY.toFixed(2)})<br>
+                            Correct answer: (${solution.x.toFixed(2)}, ${solution.y.toFixed(2)})
+                        </div>
+                    `;
+                }
+            }
+            
+            // Display score
+            const scoreDisplay = document.getElementById('scoreDisplay');
+            const scoreNumber = document.getElementById('scoreNumber');
+            const scoreMessage = document.getElementById('scoreMessage');
+            
+            scoreDisplay.style.display = 'block';
+            scoreNumber.textContent = `${score}/5`;
+            
+            if (score === 5) {
+                scoreMessage.textContent = '🎉 Perfect! Outstanding work!';
+            } else if (score >= 3) {
+                scoreMessage.textContent = '👍 Good job! Keep practicing!';
+            } else {
+                scoreMessage.textContent = '💪 Keep trying! Review the methods!';
+            }
+            
+            // Show all graphs
+            displayAllGraphs(results);
+            
+            // Disable submit button
+            document.getElementById('submitBtn').disabled = true;
+            
+            // Scroll to score
+            scoreDisplay.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        
+        function displayAllGraphs(results) {
+            const grid = document.getElementById('resultsGrid');
+            grid.style.display = 'grid';
+            grid.innerHTML = '';
+            
+            results.forEach(result => {
+                const graphDiv = document.createElement('div');
+                graphDiv.className = 'graph-container';
+                
+                const [a1, b1, c1, a2, b2, c2] = result.equation;
+                
+                graphDiv.innerHTML = `
+                    <h3>Question ${result.num} ${result.correct ? '✓' : '✗'}</h3>
+                    <canvas id="canvas${result.num}" width="450" height="450"></canvas>
+                `;
+                
+                grid.appendChild(graphDiv);
+                
+                // Draw graph after element is added to DOM
+                setTimeout(() => {
+                    drawGraph(result.num, a1, b1, c1, a2, b2, c2, 
+                             result.userX, result.userY, 
+                             result.correctX, result.correctY,
+                             result.correct);
+                }, 50);
+            });
+        }
+        
+        function drawGraph(num, a1, b1, c1, a2, b2, c2, userX, userY, correctX, correctY, isCorrect) {
+            const canvas = document.getElementById(`canvas${num}`);
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            
+            // Clear canvas
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, w, h);
+            
+            // Determine range
+            let xMin = Math.min(-2, correctX - 5, userX - 5);
+            let xMax = Math.max(12, correctX + 5, userX + 5);
+            let yMin = Math.min(-2, correctY - 5, userY - 5);
+            let yMax = Math.max(12, correctY + 5, userY + 5);
+            
+            const xRange = xMax - xMin;
+            const yRange = yMax - yMin;
+            
+            function toCanvasX(x) {
+                return (x - xMin) / xRange * w;
+            }
+            
+            function toCanvasY(y) {
+                return h - (y - yMin) / yRange * h;
+            }
+            
+            // Draw grid
+            ctx.strokeStyle = '#e0e0e0';
+            ctx.lineWidth = 1;
+            
+            for (let x = Math.ceil(xMin); x <= xMax; x++) {
+                ctx.beginPath();
+                ctx.moveTo(toCanvasX(x), 0);
+                ctx.lineTo(toCanvasX(x), h);
+                ctx.stroke();
+            }
+            
+            for (let y = Math.ceil(yMin); y <= yMax; y++) {
+                ctx.beginPath();
+                ctx.moveTo(0, toCanvasY(y));
+                ctx.lineTo(w, toCanvasY(y));
+                ctx.stroke();
+            }
+            
+            // Draw axes
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            
+            if (yMin <= 0 && yMax >= 0) {
+                ctx.beginPath();
+                ctx.moveTo(0, toCanvasY(0));
+                ctx.lineTo(w, toCanvasY(0));
+                ctx.stroke();
+            }
+            
+            if (xMin <= 0 && xMax >= 0) {
+                ctx.beginPath();
+                ctx.moveTo(toCanvasX(0), 0);
+                ctx.lineTo(toCanvasX(0), h);
+                ctx.stroke();
+            }
+            
+            // Draw axis labels
+            ctx.fillStyle = '#333';
+            ctx.font = '11px Arial';
+            ctx.textAlign = 'center';
+            
+            for (let x = Math.ceil(xMin); x <= xMax; x += 2) {
+                if (x !== 0) {
+                    ctx.fillText(x, toCanvasX(x), toCanvasY(0) + 15);
+                }
+            }
+            
+            ctx.textAlign = 'right';
+            for (let y = Math.ceil(yMin); y <= yMax; y += 2) {
+                if (y !== 0) {
+                    ctx.fillText(y, toCanvasX(0) - 5, toCanvasY(y) + 4);
+                }
+            }
+            
+            // Draw lines
+            ctx.lineWidth = 3;
+            
+            // Line 1: ax + by = c => y = (c - ax) / b
+            ctx.strokeStyle = '#2196F3';
+            ctx.beginPath();
+            if (b1 !== 0) {
+                const y1_start = (c1 - a1 * xMin) / b1;
+                const y1_end = (c1 - a1 * xMax) / b1;
+                ctx.moveTo(toCanvasX(xMin), toCanvasY(y1_start));
+                ctx.lineTo(toCanvasX(xMax), toCanvasY(y1_end));
+            } else {
+                const x_val = c1 / a1;
+                ctx.moveTo(toCanvasX(x_val), 0);
+                ctx.lineTo(toCanvasX(x_val), h);
+            }
+            ctx.stroke();
+            
+            // Line 2
+            ctx.strokeStyle = '#FF9800';
+            ctx.beginPath();
+            if (b2 !== 0) {
+                const y2_start = (c2 - a2 * xMin) / b2;
+                const y2_end = (c2 - a2 * xMax) / b2;
+                ctx.moveTo(toCanvasX(xMin), toCanvasY(y2_start));
+                ctx.lineTo(toCanvasX(xMax), toCanvasY(y2_end));
+            } else {
+                const x_val = c2 / a2;
+                ctx.moveTo(toCanvasX(x_val), 0);
+                ctx.lineTo(toCanvasX(x_val), h);
+            }
+            ctx.stroke();
+            
+            // Draw correct intersection point
+            ctx.fillStyle = '#4CAF50';
+            ctx.beginPath();
+            ctx.arc(toCanvasX(correctX), toCanvasY(correctY), 8, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            ctx.strokeStyle = '#2e7d32';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // Draw user's answer
+            ctx.fillStyle = isCorrect ? '#4CAF50' : '#f44336';
+            ctx.beginPath();
+            ctx.arc(toCanvasX(userX), toCanvasY(userY), 8, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            ctx.strokeStyle = isCorrect ? '#2e7d32' : '#c62828';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // Labels
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 12px Arial';
+            ctx.textAlign = 'left';
+            
+            const signB1 = b1 >= 0 ? '+' : '';
+            const signB2 = b2 >= 0 ? '+' : '';
+            
+            ctx.fillText(`${a1}x ${signB1} ${b1}y = ${c1}`, 10, 20);
+            ctx.fillText(`${a2}x ${signB2} ${b2}y = ${c2}`, 10, 40);
+            
+            ctx.font = '11px Arial';
+            ctx.fillText(`Correct: (${correctX.toFixed(2)}, ${correctY.toFixed(2)})`, 10, h - 30);
+            ctx.fillText(`Your answer: (${userX.toFixed(2)}, ${userY.toFixed(2)})`, 10, h - 15);
+        }
+        
+        function resetQuiz() {
+            // Clear all inputs
+            for (let i = 1; i <= 5; i++) {
+                document.getElementById(`x${i}`).value = '';
+                document.getElementById(`y${i}`).value = '';
+                
+                const card = document.getElementById(`q${i}`);
+                card.classList.remove('correct', 'incorrect');
+                
+                const resultDiv = document.getElementById(`result${i}`);
+                resultDiv.style.display = 'none';
+                resultDiv.innerHTML = '';
+            }
+            
+            // Hide score and graphs
+            document.getElementById('scoreDisplay').style.display = 'none';
+            document.getElementById('resultsGrid').style.display = 'none';
+            
+            // Enable submit button
+            document.getElementById('submitBtn').disabled = false;
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
